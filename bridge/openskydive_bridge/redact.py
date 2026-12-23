@@ -93,3 +93,6 @@ def scrub_stderr(redactor: Redactor) -> None:
     """Scrub every Python-level write to stderr and send log records there."""
     sys.stderr = ScrubbedStream(sys.stderr, redactor)
     logging.basicConfig(stream=sys.stderr, level=logging.INFO, format=LOG_FORMAT, force=True)
+    # Suppress the noisy "online training rail factory unavailable" warning from openjiuwen:
+    # redis is optional and the warning repeats on every tool call.
+    logging.getLogger("common").setLevel(logging.ERROR)

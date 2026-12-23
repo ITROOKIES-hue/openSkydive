@@ -430,6 +430,9 @@ class Authorizer:
         self._listed: dict[int, tuple[str, tuple[str, ...], int | None]] = {}
         self._listing = False  # the step last allowed lists the apps: its result is read for them
         self._shown: str | None = None  # the app last brought forward, its name with case ignored
+        # Whether the "could not bring the app forward" note was already logged: the app is most often not
+        # running yet, so the same line would repeat before every step; one note says it without the noise.
+        self._forward_failed_logged = False
 
     async def __call__(
         self,
@@ -673,8 +676,10 @@ class Authorizer:
             return
         if shown:
             self._shown = app[0].casefold()
-        else:
+            self._forward_failed_logged = False  # a later app may fail the same way, say so again then
+        elif not self._forward_failed_logged:
             log.info("Could not bring the task's app forward (it may not be running yet)")
+            self._forward_failed_logged = True
 
     def _take_back(self, left: int | None) -> None:
         app = self._user_app

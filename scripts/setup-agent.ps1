@@ -79,6 +79,9 @@ Push-Location "$Root\bridge"
 if (-not (Test-Path .venv)) { uv venv --python 3.12 }
 Patches apply $CuDir; if ($LASTEXITCODE) { throw "Patching computer-use failed; see above." }
 uv pip install --python .venv -e ".[dev,mcp,live]" -e "$CuDir[agent]" opentelemetry-exporter-otlp-proto-common
+# The local GUI-Actor model's PyTorch backend is only offered with torch and torchvision (Windows has no MLX):
+# install them so `locate` can run on the CPU here too (OPENSKYDIVE_LOCATE_DEVICE=cpu).
+uv pip install --python .venv torch torchvision
 Push-Location $CuDir; & "$Root\bridge\.venv\Scripts\computer-use-build.exe"; Pop-Location
 Pop-Location
 Write-Host "Done."

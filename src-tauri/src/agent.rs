@@ -230,7 +230,10 @@ pub fn bridge_dir(resources: Option<PathBuf>) -> PathBuf {
     let bundled = resources.map(|dir| without_verbatim_prefix(dir).join("bridge"));
     match bundled {
         Some(dir) if dir.join("runtime").is_dir() => dir,
-        _ => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("bridge"),
+        _ => {
+            let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("bridge");
+            std::fs::canonicalize(&path).unwrap_or(path)
+        }
     }
 }
 

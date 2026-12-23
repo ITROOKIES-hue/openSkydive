@@ -36,6 +36,8 @@ const RUNTIME_FLAGS: &[&str] = &["-B", "-s", "-E"];
 
 /// The Python next to the bridge: a checkout's virtual environment, else the runtime the installer bundles.
 pub fn python(bridge_dir: &Path, windows: bool) -> Python {
+    // Resolve to an absolute path so Python's site module doesn't warn about sys.prefix mismatch.
+    let bridge_dir = std::fs::canonicalize(bridge_dir).unwrap_or_else(|_| bridge_dir.to_path_buf());
     let venv = bridge_dir.join(".venv");
     let runtime = bridge_dir.join("runtime");
     let (program, flags) = match (venv.is_dir(), windows) {

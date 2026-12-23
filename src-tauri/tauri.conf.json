@@ -7,7 +7,11 @@
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
     "beforeBuildCommand": "npm run build",
-    "frontendDist": "../dist"
+    "frontendDist": "../dist",
+    "devPath": "http://localhost:1420",
+    "watch": {
+      "exclude": ["target/**", "node_modules/**", "../node_modules/**"]
+    }
   },
   "app": {
     "macOSPrivateApi": true,
